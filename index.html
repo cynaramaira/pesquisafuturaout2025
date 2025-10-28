@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=600, initial-scale=1.0">
+    <title>Pista de Disputa: Eleição 2026</title>
+    <style>
+        /* * MANUAL v2.2 - DIRETRIZES FUNDAMENTAIS (§3)
+         * 1. Arquivo Único: OK.
+         * 2. Design para Embed (600x600): OK. Fixo em 600x600.
+         * 3. Experiência Imersiva: OK. Fundo escuro, metáfora da "Pista".
+         * 4. Layout Integrado: OK.
+         * 5. Interação como Ponto de Virada: OK. A troca de cenário é o clímax.
+         * 6. Animações Narrativas: OK. A animação CONTA a história das ultrapassagens.
+        */
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap');
+
+        :root {
+            --jamildo-orange: #f83d03;
+            --jamildo-blue: #024796;
+            --bg-color: #012a52; /* Azul Jamildo escurecido */
+            --pista-color: #023873; /* Tom mais claro para a pista */
+            --linha-color: rgba(255, 255, 255, 0.1);
+            --text-light: #f0f0f0;
+            
+            /* Cores dos "Corredores" (Atores) */
+            --lula-color: #f83d03;
+            --bolsonaro-color: #024796; /* Inclui Michelle, Tarcísio, etc. */
+            --outros-color: #a9afb8;
+            --nulo-color: #555;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #111;
+            overflow: hidden;
+        }
+        
+        /* O Container 600x600 */
+        .container {
+            width: 600px;
+            height: 600px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, var(--jamildo-blue) 0%, var(--bg-color) 100%);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        /* * NOVO: Tela de Iniciar (§8)
+         * Garante que a interação não seja confusa
+        */
+        #start-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, var(--jamildo-blue) 0%, var(--bg-color) 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            text-align: center;
+            transition: opacity 0.5s ease-out, visibility 0.5s ease-out;
+        }
+        #start-overlay img {
+            width: 150px;
+            margin-bottom: 20px;
+        }
+        #start-overlay h1 {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--text-light);
+            margin-bottom: 12px;
+        }
+        #start-overlay p {
+            font-size: 16px;
+            color: var(--text-light);
+            opacity: 0.8;
+            margin-bottom: 30px;
+            max-width: 400px;
+        }
+        #start-button {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--jamildo-blue);
+            background-color: var(--text-light);
+            border: none;
+            padding: 12px 40px;
+            border-radius: 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        #start-button:hover {
+            background-color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* Classe para esconder o overlay */
+        #start-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* Container do App (começa escondido) */
+        .app-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            opacity: 0; /* Começa escondido */
+            transition: opacity 0.5s ease-in 0.3s; /* Aparece depois do overlay */
+        }
+        .app-content.visible {
+            opacity: 1;
+        }
+
+
+        /* Título e Logo */
+        .header {
+            width: 100%;
+            text-align: center;
+            padding: 15px 20px 10px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            z-index: 10;
+            flex-shrink: 0;
+        }
+        .header img {
+            width: 100px;
+            margin-bottom: 8px;
+        }
+        .header h1 {
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+
+        /* * A INTERAÇÃO (Clímax §3.5)
+         * O Seletor de Cenas
+        */
+        .scene-selector {
+            display: flex;
+            justify-content: center;
+            background-color: rgba(0,0,0,0.2);
+            padding: 8px;
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        
+        /* * Correção de Estilo (Evita "quadrado feio" §3.8)
+         * Remove o <select> padrão
+        */
+        .scene-selector select {
+            font-size: 14px;
+            font-weight: 700;
+            padding: 8px 12px;
+            border-radius: 20px; /* Mais bonito e arredondado */
+            border: 2px solid var(--outros-color); /* Borda cinza clara */
+            background-color: transparent; /* Remove o fundo "quadrado" */
+            color: var(--text-light); /* Corrige o contraste */
+            outline: none;
+            cursor: pointer;
+            -webkit-appearance: none; /* Remove a aparência padrão */
+            -moz-appearance: none;
+            appearance: none;
+            
+            /* Flecha customizada (para tirar a padrão feia) */
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9afb8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px 16px;
+            padding-right: 40px; /* Espaço para a flecha */
+            transition: all 0.2s ease;
+        }
+        
+        /* Estiliza o <select> do 2º turno também */
+        #segundo-turno-controls select {
+            font-size: 14px;
+            font-weight: 700;
+            padding: 8px 12px;
+            border-radius: 20px;
+            border: 2px solid var(--outros-color);
+            background-color: transparent;
+            color: var(--text-light);
+            outline: none;
+            cursor: pointer;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9afb8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px 16px;
+            padding-right: 40px;
+            transition: all 0.2s ease;
+            
+            /* Mantém o layout original */
+            width: 250px;
+            margin-right: 10px;
+        }
+
+        /* Estiliza as <options> (funciona em alguns navegadores) */
+        .scene-selector select option,
+        #segundo-turno-controls select option {
+            background-color: var(--bg-color);
+            color: var(--text-light);
+        }
+
+        /* Efeito Hover/Focus */
+        .scene-selector select:hover,
+        #segundo-turno-controls select:hover {
+            border-color: var(--jamildo-orange);
+            color: var(--jamildo-orange);
+            /* Muda a cor da flecha no hover */
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f83d03' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        }
+        
+        /* Controles específicos de cada cena (Ex: Cenário 1, 2, 3...) */
+        .scenario-controls {
+            text-align: center;
+            padding: 8px;
+            background-color: rgba(0,0,0,0.1);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+        .scenario-controls button {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 10px;
+            margin: 0 4px;
+            border: 2px solid var(--outros-color);
+            background-color: transparent;
+            color: var(--outros-color);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .scenario-controls button.active,
+        .scenario-controls button:hover {
+            background-color: var(--jamildo-orange);
+            color: var(--text-light);
+            border-color: var(--jamildo-orange);
+        }
+        
+        /* * O PALCO E A ALMA (§7.1, §7.2)
+         * A Pista de Corrida
+        */
+        .racetrack-container {
+            width: 100%;
+            flex-grow: 1; /* Ocupa o resto do espaço */
+            position: relative;
+            /* REMOVIDO: padding: 0 40px; (CAUSAVA CORTES) */
+            overflow: hidden;
+        }
+        
+        /* Fundo da Pista (Linhas) */
+        .racetrack-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            justify-content: space-around;
+            /* NOVO: Margem interna para as linhas, não para os corredores */
+            margin: 0 10px;
+        }
+        .lane-divider {
+            width: 4px;
+            height: 100%;
+            background: repeating-linear-gradient(
+                var(--linha-color) 0px,
+                var(--linha-color) 15px,
+                transparent 15px,
+                transparent 30px
+            );
+        }
+        
+        /* Linha de Chegada (Topo) */
+        .finish-line {
+            position: absolute;
+            top: 40px; /* 80% do percurso */
+            left: 0;
+            right: 0;
+            height: 10px;
+            background: repeating-linear-gradient(90deg, #fff 0, #fff 5px, #aaa 5px, #aaa 10px);
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+         .finish-line-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #111;
+            background-color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+         }
+
+        /* * OS ATORES (§7.3)
+         * Cada "corredor" (peça)
+        */
+        .racer-piece {
+            position: absolute;
+            /* REMOVIDO: width: 60px; (SERÁ CALCULADO POR JS) */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            
+            /* * A COREOGRAFIA (§7.4)
+             * A animação é no 'transform' (performático)
+            */
+            transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1),
+                        opacity 0.5s ease;
+            
+            /* Começa na linha de partida (embaixo) */
+            transform: translateY(400px); 
+            z-index: 5;
+        }
+        
+        /* A "peça" (círculo) */
+        .racer-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--text-light);
+            border: 3px solid var(--text-light);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            background-color: var(--color); /* Definido pelo data-group */
+        }
+        
+        /* O "nome" e "percentual" */
+        .racer-label {
+            background-color: rgba(0,0,0,0.7);
+            color: var(--text-light);
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-align: center;
+            margin-top: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .racer-name {
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .racer-percent {
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--color); /* Cor do grupo */
+        }
+
+        /* Cores dos Atores */
+        [data-group="lula"] { --color: var(--lula-color); }
+        [data-group="bolsonaro"] { --color: var(--bolsonaro-color); }
+        [data-group="outros"] { --color: var(--outros-color); }
+        [data-group="nulo"] { --color: var(--nulo-color); }
+
+        /* Estado "Fora da Corrida" */
+        .racer-piece.hidden {
+            transform: translateY(500px) scale(0.5); /* Sai da tela */
+            opacity: 0;
+        }
+        
+        /* Controles do 2º Turno (Toggle Set/Out) */
+        #segundo-turno-controls {
+            display: none; /* Começa escondido */
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- * NOVO: Overlay de Início --><div id="start-overlay">
+            <img src="https://jamildo.com/media/uploads/brancologojamildo_6xe6mA0.png" alt="Logo Jamildo"
+                 onerror="this.src='https://placehold.co/150x40/ffffff/024796?text=Jamildo'">
+            <h1>Pista de Disputa 2026</h1>
+            <p>Explore os cenários da pesquisa eleitoral. Veja quem lidera em cada disputa e como os candidatos se movem.</p>
+            <button id="start-button">Iniciar</button>
+        </div>
+
+        <!-- Conteúdo do App (Começa escondido) --><div class="app-content" id="app-content">
+
+            <div class="header">
+                <img src="https://jamildo.com/media/uploads/brancologojamildo_6xe6mA0.png" alt="Logo Jamildo"
+                     onerror="this.src='https://placehold.co/100x25/ffffff/024796?text=Jamildo'">
+                <h1>Pista de Disputa 2026</h1>
+            </div>
+
+            <!-- Seletor de Cena Principal --><div class="scene-selector">
+                <select id="scene-select">
+                    <option value="espontanea">Intenção Espontânea (Voto)</option>
+                    <option value="conhecimento">Espontânea (Conhecimento)</option>
+                    <option value="primeiro-turno">Cenários 1º Turno</option>
+                    <option value="segundo-turno">Cenários 2º Turno</option>
+                </select>
+            </div>
+
+            <!-- Controles Específicos (aparecem e somem) --><div class="scenario-controls" id="primeiro-turno-controls">
+                <button class="active" data-scenario="0">Cenário 1</button>
+                <button data-scenario="1">Cenário 2</button>
+                <button data-scenario="2">Cenário 3</button>
+                <button data-scenario="3">Cenário 4</button>
+            </div>
+            
+            <div class="scenario-controls" id="segundo-turno-controls">
+                <select id="duelo-select">
+                    <!-- Options serão preenchidas por JS --></select>
+                <button class="active" data-month="out">Out/2025</button>
+                <button data-month="set">Set/2025</button>
+            </div>
+
+
+            <!-- * O PALCO
+             * A Pista de Corrida
+            --><div class="racetrack-container" id="racetrack">
+                
+                <!-- Fundo da Pista --><div class="racetrack-bg">
+                    <div class="lane-divider"></div>
+                    <div class="lane-divider"></div>
+                    <div class="lane-divider"></div>
+                    <div class="lane-divider"></div>
+                </div>
+                
+                <!-- Linha de Chegada (Pode ser ajustada) --><div class="finish-line" style="top: 80px;">
+                    <span class="finish-line-label">LINHA DE CHEGADA</span>
+                </div>
+
+                <!-- Os "Atores" (Corredores) serão gerados por JS aqui --></div>
+        </div> <!-- Fim .app-content --></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- OS DADOS ---
+            
+            const dados = {
+                conhecimento: [
+                    { id: 'lula', nome: 'Lula', perc: 31.8, group: 'lula' },
+                    { id: 'tarcisio', nome: 'Tarcísio', perc: 11.8, group: 'bolsonaro' },
+                    { id: 'bolsonaro', nome: 'J. Bolsonaro', perc: 10.2, group: 'bolsonaro' },
+                    { id: 'ratinho', nome: 'Ratinho Jr.', perc: 4.4, group: 'bolsonaro' },
+                    { id: 'zema', nome: 'Zema', perc: 4.0, group: 'outros' },
+                    { id: 'caiado', nome: 'Caiado', perc: 3.5, group: 'outros' },
+                    { id: 'ciro', nome: 'Ciro', perc: 2.9, group: 'outros' },
+                    { id: 'michelle', nome: 'Michelle', perc: 2.4, group: 'bolsonaro' },
+                ],
+                espontanea: [
+                    { id: 'lula', nome: 'Lula', perc: 27.6, group: 'lula' },
+                    { id: 'bolsonaro', nome: 'J. Bolsonaro', perc: 21.0, group: 'bolsonaro' },
+                    { id: 'tarcisio', nome: 'Tarcísio', perc: 4.6, group: 'bolsonaro' },
+                    { id: 'ratinho', nome: 'Ratinho Jr.', perc: 1.2, group: 'bolsonaro' },
+                    { id: 'michelle', nome: 'Michelle', perc: 0.9, group: 'bolsonaro' },
+                    { id: 'caiado', nome: 'Caiado', perc: 0.9, group: 'outros' },
+                    { id: 'ciro', nome: 'Ciro', perc: 0.8, group: 'outros' },
+                    { id: 'zema', nome: 'Zema', perc: 0.6, group: 'outros' },
+                ],
+                primeiroTurno: [
+                    // Cenário 1
+                    [
+                        { id: 'lula', nome: 'Lula', perc: 33.6, group: 'lula' },
+                        { id: 'michelle', nome: 'Michelle', perc: 25.4, group: 'bolsonaro' },
+                        { id: 'tarcisio', nome: 'Tarcísio', perc: 13.4, group: 'bolsonaro' },
+                        { id: 'ratinho', nome: 'Ratinho Jr.', perc: 6.9, group: 'bolsonaro' },
+                        { id: 'caiado', nome: 'Caiado', perc: 3.1, group: 'outros' },
+                        { id: 'zema', nome: 'Zema', perc: 2.7, group: 'outros' },
+                    ],
+                    // Cenário 2
+                    [
+                        { id: 'michelle', nome: 'Michelle', perc: 31.5, group: 'bolsonaro' },
+                        { id: 'lula', nome: 'Lula', perc: 31.3, group: 'lula' },
+                        { id: 'ratinho', nome: 'Ratinho Jr.', perc: 12.5, group: 'bolsonaro' },
+                        { id: 'caiado', nome: 'Caiado', perc: 6.2, group: 'outros' },
+                        { id: 'zema', nome: 'Zema', perc: 4.9, group: 'outros' },
+                    ],
+                    // Cenário 3
+                    [
+                        { id: 'lula', nome: 'Lula', perc: 34.9, group: 'lula' },
+                        { id: 'tarcisio', nome: 'Tarcísio', perc: 31.1, group: 'bolsonaro' },
+                        { id: 'caiado', nome: 'Caiado', perc: 6.7, group: 'outros' },
+                        { id: 'zema', nome: 'Zema', perc: 5.1, group: 'outros' },
+                    ],
+                    // Cenário 4
+                    [
+                        { id: 'bolsonaro', nome: 'J. Bolsonaro', perc: 37.8, group: 'bolsonaro' },
+                        { id: 'lula', nome: 'Lula', perc: 35.8, group: 'lula' },
+                        { id: 'ratinho', nome: 'Ratinho Jr.', perc: 8.8, group: 'bolsonaro' },
+                        { id: 'caiado', nome: 'Caiado', perc: 4.4, group: 'outros' },
+                        { id: 'zema', nome: 'Zema', perc: 3.0, group: 'outros' },
+                    ]
+                ],
+                segundoTurno: [
+                    { id: 'lula-tarcisio', nome: 'Lula vs. Tarcísio', set: { lula: 35.3, adv: 44.4, adv_id: 'tarcisio' }, out: { lula: 41.1, adv: 45.3, adv_id: 'tarcisio' } },
+                    { id: 'lula-ratinho', nome: 'Lula vs. Ratinho Jr', set: { lula: 40.5, adv: 42.4, adv_id: 'ratinho' }, out: { lula: 38.9, adv: 43.4, adv_id: 'ratinho' } },
+                    { id: 'lula-caiado', nome: 'Lula vs. R. Caiado', set: { lula: 41.8, adv: 39.2, adv_id: 'caiado' }, out: { lula: 40.3, adv: 38.6, adv_id: 'caiado' } },
+                    { id: 'lula-michelle', nome: 'Lula vs. Michelle', set: { lula: 39.2, adv: 41.7, adv_id: 'michelle' }, out: { lula: 43.7, adv: 41.2, adv_id: 'michelle' } },
+                    { id: 'lula-zema', nome: 'Lula vs. Romeu Zema', set: { lula: 38.3, adv: 37.5, adv_id: 'zema' }, out: { lula: 36.2, adv: 37.7, adv_id: 'zema' } },
+                    { id: 'lula-bolsonaro', nome: 'Lula vs. J. Bolsonaro', set: { lula: 44.1, adv: 47.2, adv_id: 'bolsonaro' }, out: { lula: 41.1, adv: 43.8, adv_id: 'bolsonaro' } }
+                ]
+            };
+            
+            // --- IDs ÚNICOS (Todos os candidatos possíveis) ---
+            const todosCandidatos = [
+                { id: 'lula', nome: 'Lula', group: 'lula' },
+                { id: 'tarcisio', nome: 'Tarcísio', group: 'bolsonaro' },
+                { id: 'bolsonaro', nome: 'J. Bolsonaro', group: 'bolsonaro' },
+                { id: 'ratinho', nome: 'Ratinho Jr.', group: 'bolsonaro' },
+                { id: 'zema', nome: 'Zema', group: 'outros' },
+                { id: 'caiado', nome: 'Caiado', group: 'outros' },
+                { id: 'ciro', nome: 'Ciro', group: 'outros' },
+                { id: 'michelle', nome: 'Michelle', group: 'bolsonaro' }
+            ];
+
+            // --- ELEMENTOS DA UI ---
+            const racetrack = document.getElementById('racetrack');
+            const sceneSelect = document.getElementById('scene-select');
+            const p1Controls = document.getElementById('primeiro-turno-controls');
+            const p2Controls = document.getElementById('segundo-turno-controls');
+            const dueloSelect = document.getElementById('duelo-select');
+            
+            // * NOVO: Elementos de Início
+            const startOverlay = document.getElementById('start-overlay');
+            const startButton = document.getElementById('start-button');
+            const appContent = document.getElementById('app-content');
+            
+            let currentScene = 'espontanea';
+            let currentP1Scenario = 0;
+            let currentP2Duel = 0;
+            let currentP2Month = 'out';
+            
+            // --- INICIALIZAÇÃO ---
+
+            // 1. Criar as "Peças" (Atores)
+            todosCandidatos.forEach((candidato) => {
+                const piece = document.createElement('div');
+                piece.id = `racer-${candidato.id}`;
+                piece.className = 'racer-piece hidden'; // Começa escondido
+                piece.dataset.group = candidato.group;
+                
+                // LEFT e WIDTH serão calculados dinamicamente em updateScene
+                // piece.style.left = `${(index * 12) + 5}%`; 
+                
+                piece.innerHTML = `
+                    <div class="racer-icon">${candidato.nome.charAt(0)}</div>
+                    <div class="racer-label">
+                        <div class="racer-name">${candidato.nome}</div>
+                        <div class="racer-percent" id="perc-${candidato.id}">0.0%</div>
+                    </div>
+                `;
+                racetrack.appendChild(piece);
+            });
+            
+            // 2. Preencher o select de 2º Turno
+            dados.segundoTurno.forEach((duelo, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = duelo.nome;
+                dueloSelect.appendChild(option);
+            });
+
+            // 3. Funções de "Coreografia" (§7.4)
+            
+            function updateScene(scene) {
+                currentScene = scene;
+                
+                // Controla a visibilidade dos menus
+                p1Controls.style.display = (scene === 'primeiro-turno') ? 'block' : 'none';
+                p2Controls.style.display = (scene === 'segundo-turno') ? 'block' : 'none';
+
+                // Esconde todas as peças antes de mostrar as da cena certa
+                document.querySelectorAll('.racer-piece').forEach(p => p.classList.add('hidden'));
+
+                // Calcula a altura da pista (para o Y)
+                const pistaHeight = racetrack.clientHeight - 80; // 80px de margem (linha de chegada)
+                
+                let dataToShow = [];
+                
+                // Define quais dados mostrar
+                if (scene === 'espontanea') {
+                    dataToShow = dados.espontanea;
+                } else if (scene === 'conhecimento') {
+                    dataToShow = dados.conhecimento;
+                } else if (scene === 'primeiro-turno') {
+                    dataToShow = dados.primeiroTurno[currentP1Scenario];
+                } else if (scene === 'segundo-turno') {
+                    const duelo = dados.segundoTurno[currentP2Duel];
+                    const mesData = duelo[currentP2Month];
+                    
+                    dataToShow = [
+                        { id: 'lula', nome: 'Lula', perc: mesData.lula, group: 'lula' },
+                        { id: mesData.adv_id, nome: getNome(mesData.adv_id), perc: mesData.adv, group: getGroup(mesData.adv_id) }
+                    ];
+                }
+
+                // * NOVO: Calcular a largura e posição X para os corredores dinamicamente
+                const containerWidth = racetrack.clientWidth; // Largura do container da pista
+                const pieceWidth = 60; // Largura de cada peça (incluindo margem invisível)
+                const numRacers = dataToShow.length;
+                const totalRacersWidth = numRacers * pieceWidth;
+
+                // Margem que sobra para distribuir os corredores
+                let availableWidth = containerWidth - totalRacersWidth;
+                
+                // Se a largura disponível for negativa, significa que há muitos corredores para caber com 60px de largura
+                // Nesse caso, ajustamos a largura da peça para que caibam todos
+                if (availableWidth < 0) {
+                    const newPieceWidth = containerWidth / numRacers;
+                    // TODO: Ajustar visualmente a largura de cada peça, talvez diminuir font-size etc.
+                    // Por enquanto, apenas para posicionamento
+                    availableWidth = 0; // Não há margem para distribuição extra
+                }
+
+                const spacing = numRacers > 1 ? availableWidth / (numRacers - 1) : 0;
+                let currentLeft = 0; // Posição X inicial
+
+                // 4. A "VIRADA" (Animação)
+                dataToShow.forEach((candidato, index) => {
+                    const piece = document.getElementById(`racer-${candidato.id}`);
+                    const percEl = document.getElementById(`perc-${candidato.id}`);
+                    if (!piece) return;
+
+                    // * NOVO: Define a posição X e a largura da peça
+                    piece.style.width = `${pieceWidth}px`;
+                    piece.style.left = `${currentLeft}px`;
+                    currentLeft += pieceWidth + spacing;
+
+
+                    // Mapeia o percentual para a posição Y
+                    // (1 - (perc / maxPerc)) * altura_pista
+                    // Aumentei maxPerc para dar mais espaço vertical
+                    const maxPerc = 80; 
+                    const posY = pistaHeight * (1 - (candidato.perc / maxPerc));
+                    
+                    piece.style.transform = `translateY(${posY}px)`;
+                    piece.classList.remove('hidden');
+                    percEl.textContent = candidato.perc.toFixed(1) + '%';
+                });
+            }
+            
+            // --- Funções Auxiliares ---
+            function getNome(id) {
+                return todosCandidatos.find(c => c.id === id)?.nome || id;
+            }
+            function getGroup(id) {
+                 return todosCandidatos.find(c => c.id === id)?.group || 'outros';
+            }
+            function setActiveButton(container, dataKey, value) {
+                container.querySelectorAll('button').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset[dataKey] === value);
+                });
+            }
+
+            // --- LISTENERS (A Interação) ---
+            
+            // * NOVO: Botão Iniciar
+            startButton.addEventListener('click', () => {
+                startOverlay.classList.add('hidden');
+                appContent.classList.add('visible');
+                // Inicia a primeira cena
+                updateScene('espontanea');
+            });
+
+            // Seletor de Cena Principal
+            sceneSelect.addEventListener('change', (e) => {
+                updateScene(e.target.value);
+            });
+
+            // Controles 1º Turno
+            p1Controls.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    currentP1Scenario = parseInt(e.target.dataset.scenario, 10);
+                    setActiveButton(p1Controls, 'scenario', e.target.dataset.scenario);
+                    updateScene('primeiro-turno');
+                }
+            });
+
+            // Controles 2º Turno (Duelo)
+            dueloSelect.addEventListener('change', (e) => {
+                currentP2Duel = parseInt(e.target.value, 10);
+                updateScene('segundo-turno');
+            });
+            
+            // Controles 2º Turno (Mês)
+            p2Controls.addEventListener('click', (e) => {
+                if (e.target.tagName === 'BUTTON') {
+                    currentP2Month = e.target.dataset.month;
+                    setActiveButton(p2Controls, 'month', e.target.dataset.month);
+                    updateScene('segundo-turno');
+                }
+            });
+
+            // NÃO inicia a primeira cena aqui, espera o botão Iniciar
+            // updateScene('espontanea');
+        });
+    </script>
+</body>
+</html>
+
